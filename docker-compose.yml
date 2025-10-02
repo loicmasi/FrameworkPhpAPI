@@ -1,0 +1,46 @@
+
+services:
+
+  app:
+    container_name: blog
+    build:
+      context: ./php
+      dockerfile: Dockerfile
+    volumes:
+      - ./:/var/www
+    ports:
+      - "9000:9000"
+    working_dir: /var/www
+    depends_on:
+      - db
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_2
+    ports:
+      - "8081:80"
+    volumes:
+      - ./:/var/www
+      - ./nginx/:/etc/nginx/conf.d/
+    depends_on:
+      - app
+      - db
+
+  db:
+    container_name: database
+    image: mysql:8.1.0    #check the mysql version you need for your project
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password    #you can change the mysql root password here
+      MYSQL_DATABASE: lamp_db    #you can change the database name here
+    volumes:
+      - ./zvl/mysql_data:/var/lib/mysql    #this line maps the content of ./mysql_data in your pc to the /var/lib/mysql of the container
+    expose:
+      - 3306
+  
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8080:80"    #this line maps your pc port to the container port
+    depends_on:
+      - db    #this line links this container to the db container
+    environment:
+      PMA_HOST: db
